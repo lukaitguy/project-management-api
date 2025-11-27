@@ -17,14 +17,14 @@ namespace ProjektniMenadzmentAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ReturnAllZanrovi()
+        public async Task<IActionResult> GetAllZanrovi()
         {
             var zanrovi = await _zanroviRepository.GetAllAsync();
             return Ok(zanrovi);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> ReturnZanrById(Guid id)
+        public async Task<IActionResult> GetZanrById(Guid id)
         {
             var zanr = await _zanroviRepository.GetByIdAsync(id);
             if (zanr == null)
@@ -45,20 +45,20 @@ namespace ProjektniMenadzmentAPI.Controllers
 
             await _zanroviRepository.CreateAsync(zanr);
 
-            return CreatedAtAction(nameof(ReturnZanrById), new { id = zanr.Id }, zanr);
+            return CreatedAtAction(nameof(GetZanrById), new { id = zanr.Id }, zanr);
         }
 
         [HttpPatch("{id}")]
         public async Task<IActionResult> UpdateZanr(Guid id, [FromForm] CreateZanrRequest updateZanr)
         {
             var existingZanr = await _zanroviRepository.GetByIdAsync(id);
-            if (existingZanr == null)
+            if (existingZanr != null)
             {
-                return NotFound();
+                existingZanr.Naziv = updateZanr.Naziv;
+                var updatedZanr = await _zanroviRepository.UpdateAsync(existingZanr);
+                return Ok(updatedZanr);
             }
-            existingZanr.Naziv = updateZanr.Naziv;
-            var updatedZanr = await _zanroviRepository.UpdateAsync(existingZanr);
-            return Ok(updatedZanr);
+            return NotFound();
         }
     }
 }

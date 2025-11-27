@@ -14,6 +14,7 @@ builder.Services.AddDbContext<ProjektniMenadzmentDbContext>(options =>
 );
 
 builder.Services.AddScoped<IZanroviRepository, ZanroviRepository>();
+builder.Services.AddScoped<IResursiRepository, ResursiRepository>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

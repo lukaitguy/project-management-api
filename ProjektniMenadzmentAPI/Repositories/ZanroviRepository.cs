@@ -23,7 +23,7 @@ namespace ProjektniMenadzmentAPI.Repositories
 
         public async Task<bool> DeleteAsync(Guid id)
         {
-            var zanr = _context.Zanrovis.FirstOrDefault(z => z.Id == id);
+            var zanr = await _context.Zanrovis.FirstOrDefaultAsync(z => z.Id == id);
 
             if (zanr != null)
             {
