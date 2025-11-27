@@ -1,0 +1,141 @@
+/*
+  SQL Skripta za kreiranje baze podataka i tabela.
+  SQL Script for creating database and tables.
+*/
+use master;
+
+IF EXISTS(
+	SELECT 1
+	FROM sys.databases
+	WHERE name = 'ProjektniMenadzmentD'
+)
+BEGIN
+	DROP DATABASE ProjektniMenadzmentD;
+END
+
+GO
+
+CREATE DATABASE ProjektniMenadzmentD;
+
+GO
+
+use ProjektniMenadzmentD;
+
+GO
+
+CREATE TABLE Korisnici
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	Ime NVARCHAR(50) NOT NULL,
+	Prezime NVARCHAR(50) NOT NULL,
+	Telefon NVARCHAR(20) NOT NULL,
+	Email NVARCHAR(50) NOT NULL UNIQUE,
+	IdentityUserId UNIQUEIDENTIFIER NOT NULL,
+	DatumKreiranja DATETIME DEFAULT GETDATE()
+);
+GO
+
+CREATE TABLE Projekti
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	KreiraoKorisnikId UNIQUEIDENTIFIER NOT NULL,
+	Naziv NVARCHAR(50) NOT NULL,
+	Opis NVARCHAR(250),
+	Budzet DECIMAL(10,2),
+	Status NVARCHAR(50) NOT NULL,
+	DatumPocetka DATE,
+	Rok DATE,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Fk_Projekti_KreiraoKorisnik FOREIGN KEY(KreiraoKorisnikId) REFERENCES Korisnici(Id)
+);
+GO
+
+CREATE TABLE Zanrovi
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	Naziv NVARCHAR(50) NOT NULL,
+	DatumKreiranja DATETIME DEFAULT GETDATE()
+)
+GO
+
+CREATE TABLE Projekat_Zanrovi
+(
+	ProjekatId UNIQUEIDENTIFIER NOT NULL,
+	ZanrId UNIQUEIDENTIFIER NOT NULL,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Pk_ProjekatZanr PRIMARY KEY(ProjekatId, ZanrId),
+	CONSTRAINT Fk_ProjekatZanr_Projekat FOREIGN KEY(ProjekatId) REFERENCES Projekti(Id) ON DELETE CASCADE,
+	CONSTRAINT Fk_ProjekatZanr_Zanr FOREIGN KEY(ZanrId) REFERENCES Zanrovi(Id) ON DELETE CASCADE
+)
+GO
+
+CREATE TABLE Resursi
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	Naziv NVARCHAR(50) NOT NULL,
+	Opis NVARCHAR(100),
+	Tip NVARCHAR(50),
+	Cena DECIMAL(10,2) NOT NULL,
+	DatumKreiranja DATETIME DEFAULT GETDATE()
+)
+GO
+
+CREATE TABLE Projekat_Resursi
+(
+	ProjekatId UNIQUEIDENTIFIER NOT NULL,
+	ResursId UNIQUEIDENTIFIER NOT NULL,
+	Kolicina INT NOT NULL DEFAULT 1,
+	Napomena NVARCHAR(250),
+	PeriodOd DATE,
+	PeriodDo DATE,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Pk_ProjekatResurs PRIMARY KEY(ProjekatId, ResursId),
+	CONSTRAINT Fk_ProjekatResurs_Projekat FOREIGN KEY(ProjekatId) REFERENCES Projekti(Id) ON DELETE CASCADE,
+	CONSTRAINT Fk_ProjekatResurs_Resurs FOREIGN KEY (ResursId) REFERENCES Resursi(Id) ON DELETE CASCADE
+)
+GO
+
+CREATE TABLE Zadaci
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	ProjekatId UNIQUEIDENTIFIER NOT NULL,
+	DodeljenKorisniku UNIQUEIDENTIFIER,
+	KreiraoKorisnik UNIQUEIDENTIFIER NOT NULL,
+	Naslov NVARCHAR(50) NOT NULL,
+	Opis NVARCHAR(150),
+	Status NVARCHAR(50) NOT NULL,
+	Prioritet NVARCHAR(50) NOT NULL,
+	Rok DATETIME,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Fk_Zadaci_Projekat FOREIGN KEY(ProjekatId) REFERENCES Projekti(Id) ON DELETE CASCADE,
+	CONSTRAINT Fk_Zadaci_DodeljenKorisniku FOREIGN KEY (DodeljenKorisniku) REFERENCES Korisnici(Id),
+	CONSTRAINT Fk_Zadaci_KreiraoKorisnik FOREIGN KEY(KreiraoKorisnik) REFERENCES Korisnici(Id)
+)
+GO
+
+CREATE TABLE Komentari_Zadaci
+(
+	Id UNIQUEIDENTIFIER PRIMARY KEY,
+	ZadatakId UNIQUEIDENTIFIER NOT NULL,
+	KorisnikId UNIQUEIDENTIFIER NOT NULL,
+	Sadrzaj NVARCHAR(100) NOT NULL,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Fk_KomentarZadatak FOREIGN KEY(ZadatakId) REFERENCES Zadaci(Id) ON DELETE CASCADE,
+	CONSTRAINT Fk_KomentarKorisnik FOREIGN KEY(KorisnikId) REFERENCES Korisnici(Id)
+)
+GO
+
+CREATE TABLE Clan_Projekta
+(
+	KorisnikId UNIQUEIDENTIFIER NOT NULL,
+	ProjekatId UNIQUEIDENTIFIER NOT NULL,
+	Uloga NVARCHAR(50),
+	Aktivan BIT NOT NULL DEFAULT 1,
+	DatumKreiranja DATETIME DEFAULT GETDATE(),
+	CONSTRAINT Pk_ClanProjekta PRIMARY KEY(KorisnikId, ProjekatId),
+	CONSTRAINT Fk_ClanProjekta_Korisnik FOREIGN KEY(KorisnikId) REFERENCES Korisnici(Id),
+	CONSTRAINT Fk_ClanProjekta_Projekat FOREIGN KEY(ProjekatId) REFERENCES Projekti(Id) ON DELETE CASCADE
+)
+
+
+
